@@ -22,6 +22,10 @@ def test_listar_tarefas(client):
     assert isinstance(dados, list)
     assert len(dados) >= 1
 
+def test_criar_tarefa_sem_titulo(client):
+    resp = client.post("/tarefas", json={"responsavel": "Carlos", "prioridade": "Baixa"})
+    assert resp.status_code == 400
+    assert "erro" in resp.get_json()
 
 def test_criar_atualizar_e_deletar_tarefa(client):
     # Cria com responsável e prioridade Crítica
