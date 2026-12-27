@@ -1,3 +1,6 @@
+
+![CI - Testes Automatizados](https://github.com/HenriSilva11/techflow-task-manager/actions/workflows/ci.yml/badge.svg)
+
 # TechFlow Solutions — Sistema Ágil de Gerenciamento de Tarefas (Logística)
 
 ## 1. Objetivo e Escopo
