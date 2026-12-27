@@ -344,6 +344,15 @@ def deletar_tarefa(tarefa_id):
         return jsonify({"erro": "Tarefa não encontrada."}), 404
     return jsonify({"mensagem": "Tarefa removida com sucesso."}), 200
 
+@app.route("/tarefas/stats", methods=["GET"])
+def estatisticas_tarefas():
+    return jsonify({
+        "total": len(tarefas),
+        "a_fazer": sum(1 for t in tarefas if t["status"] == "A Fazer"),
+        "em_progresso": sum(1 for t in tarefas if t["status"] == "Em Progresso"),
+        "concluido": sum(1 for t in tarefas if t["status"] == "Concluído"),
+        "criticas_pendentes": sum(1 for t in tarefas if t["prioridade"] == "Crítica" and t["status"] != "Concluído"),
+    }), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
