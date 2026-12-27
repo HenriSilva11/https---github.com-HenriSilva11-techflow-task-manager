@@ -22,6 +22,10 @@ def test_listar_tarefas(client):
     assert isinstance(dados, list)
     assert len(dados) >= 1
 
+def test_deletar_tarefa_inexistente(client):
+    resp = client.delete("/tarefas/9999")
+    assert resp.status_code == 404
+
 def test_criar_tarefa_sem_titulo(client):
     resp = client.post("/tarefas", json={"responsavel": "Carlos", "prioridade": "Baixa"})
     assert resp.status_code == 400
