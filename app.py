@@ -2,19 +2,20 @@ from flask import Flask, jsonify, request, render_template_string
 
 app = Flask(__name__)
 
-# Banco de dados em memória para simulação do MVP
+# Banco de dados em memória para simulação do MVP (já com 1 A Fazer, 1 Em Progresso e 1 Concluído)
 tarefas = [
     {"id": 1, "titulo": "Conferir carga do caminhão 04", "responsavel": "Carlos", "prioridade": "Crítica", "status": "Em Progresso"},
     {"id": 2, "titulo": "Atualizar planilha de rotas SP-RJ", "responsavel": "Equipe Logística", "prioridade": "Média", "status": "A Fazer"},
+    {"id": 3, "titulo": "Validar manifesto de carga Lote 12", "responsavel": "Carlos", "prioridade": "Baixa", "status": "Concluído"},
 ]
-proximo_id = 3
+proximo_id = 4
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>TechFlow Solutions — Gestão de Tarefas</title>
+  <title>TechFlow Logística — Gestão de Tarefas</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
@@ -23,16 +24,19 @@ HTML_TEMPLATE = """
       margin: 0;
       padding: 32px 16px;
     }
-    .container { max-width: 980px; margin: 0 auto; }
+    .container { max-width: 1020px; margin: 0 auto; }
     header { margin-bottom: 24px; border-bottom: 2px solid #e6dfd5; padding-bottom: 14px; }
     h1 { margin: 0 0 4px; font-size: 26px; color: #5c4033; }
     .sub { color: #7a6658; font-size: 14px; }
 
     .metrics {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(5, 1fr);
       gap: 12px;
       margin-bottom: 20px;
+    }
+    @media (max-width: 768px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
     }
     .metric-card {
       background: #ffffff;
@@ -40,11 +44,15 @@ HTML_TEMPLATE = """
       border-top: 4px solid #4f6f52;
       border-radius: 8px;
       padding: 14px 16px;
+      box-shadow: 0 2px 5px rgba(92, 64, 51, 0.04);
     }
-    .metric-card.crit { border-top-color: #9e4736; }
+    .metric-card.afazer { border-top-color: #a68a64; }
     .metric-card.prog { border-top-color: #8c6d53; }
-    .metric-label { font-size: 12px; color: #7a6658; text-transform: uppercase; letter-spacing: 0.5px; }
-    .metric-value { font-size: 26px; font-weight: 700; color: #5c4033; margin-top: 4px; }
+    .metric-card.conc { border-top-color: #4f6f52; }
+    .metric-card.crit { border-top-color: #9e4736; }
+    .metric-label { font-size: 12px; color: #7a6658; font-weight: 600; }
+    .metric-value { font-size: 28px; font-weight: 700; color: #5c4033; margin-top: 6px; }
+    .metric-card.crit .metric-value { color: #9e4736; }
 
     .info-box {
       background: #f2f5f0;
@@ -120,8 +128,8 @@ HTML_TEMPLATE = """
 <body>
   <div class="container">
     <header>
-      <h1>TechFlow Solutions — Tarefas Logísticas</h1>
-      <div class="sub">Painel ágil para visualização, priorização e acompanhamento da equipe em tempo real</div>
+      <h1>TechFlow Logística</h1>
+      <div class="sub">Painel ágil de tarefas, priorização crítica e desempenho da equipe</div>
     </header>
 
     <div class="metrics">
@@ -129,17 +137,21 @@ HTML_TEMPLATE = """
         <div class="metric-label">Total de Tarefas</div>
         <div class="metric-value" id="m-total">0</div>
       </div>
-      <div class="metric-card crit">
-        <div class="metric-label">Prioridade Crítica</div>
-        <div class="metric-value" id="m-crit">0</div>
+      <div class="metric-card afazer">
+        <div class="metric-label">A Fazer</div>
+        <div class="metric-value" id="m-afazer">0</div>
       </div>
       <div class="metric-card prog">
         <div class="metric-label">Em Progresso</div>
         <div class="metric-value" id="m-prog">0</div>
       </div>
-      <div class="metric-card">
-        <div class="metric-label">Concluídas</div>
+      <div class="metric-card conc">
+        <div class="metric-label">Concluído</div>
         <div class="metric-value" id="m-conc">0</div>
+      </div>
+      <div class="metric-card crit">
+        <div class="metric-label">Críticas Pendentes</div>
+        <div class="metric-value" id="m-crit">0</div>
       </div>
     </div>
 
@@ -200,9 +212,10 @@ HTML_TEMPLATE = """
       const resp = await fetch('/tarefas');
       const todas = await resp.json();
       document.getElementById('m-total').textContent = todas.length;
-      document.getElementById('m-crit').textContent = todas.filter(t => t.prioridade === 'Crítica').length;
+      document.getElementById('m-afazer').textContent = todas.filter(t => t.status === 'A Fazer').length;
       document.getElementById('m-prog').textContent = todas.filter(t => t.status === 'Em Progresso').length;
       document.getElementById('m-conc').textContent = todas.filter(t => t.status === 'Concluído').length;
+      document.getElementById('m-crit').textContent = todas.filter(t => t.prioridade === 'Crítica' && t.status !== 'Concluído').length;
     }
 
     async function carregarTarefas() {
