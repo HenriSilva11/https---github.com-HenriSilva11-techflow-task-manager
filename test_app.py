@@ -32,6 +32,13 @@ def test_filtro_prioridade_critica(client):
     assert all(t["prioridade"] == "Crítica" for t in dados)
 
 
+def test_filtro_prioridade_media(client):
+    resp = client.get("/tarefas?prioridade=Média")
+    assert resp.status_code == 200
+    dados = resp.get_json()
+    assert all(t["prioridade"] == "Média" for t in dados)
+
+
 def test_criar_tarefa_com_responsavel(client):
     resp = client.post(
         "/tarefas",
@@ -49,7 +56,6 @@ def test_criar_tarefa_com_responsavel(client):
     assert criada["prioridade"] == "Crítica"
     assert criada["status"] == "A Fazer"
 
-    # Limpeza após o teste
     client.delete(f"/tarefas/{criada['id']}")
 
 
@@ -79,7 +85,6 @@ def test_atualizar_tarefa(client):
     assert atualizada["status"] == "Concluído"
     assert atualizada["responsavel"] == "Carlos"
 
-    # Limpeza após o teste
     client.delete(f"/tarefas/{criada['id']}")
 
 

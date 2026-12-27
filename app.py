@@ -15,7 +15,7 @@ HTML_TEMPLATE = """
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>TechFlow Logística — Gestão de Tarefas</title>
+  <title>TechFlow — Gestão de Tarefas</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
@@ -128,7 +128,7 @@ HTML_TEMPLATE = """
 <body>
   <div class="container">
     <header>
-      <h1>TechFlow Logística</h1>
+      <h1>TechFlow</h1>
       <div class="sub">Painel ágil de tarefas, priorização crítica e desempenho da equipe</div>
     </header>
 
